@@ -6,18 +6,63 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "jest",
+    "lint": "eslint .",
+    "format": "prettier -w ."
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-navigation/bottom-tabs": "7.4.6",
+    "@testing-library/jest-native": "5.4.3",
+    "@testing-library/react-native": "13.3.2",
+    "@testing-library/user-event": "14.6.1",
+    "@types/jest": "29.5.12",
     "expo": "~53.0.22",
+    "expo-linear-gradient": "14.1.5",
+    "expo-linking": "7.1.7",
+    "expo-router": "5.1.4",
     "expo-status-bar": "~2.2.3",
+    "jest": "29.7.0",
+    "jest-expo": "53.0.9",
     "react": "19.0.0",
-    "react-native": "0.79.6"
+    "react-native": "0.79.6",
+    "react-native-reanimated": "4.0.3",
+    "react-native-safe-area-context": "5.6.1",
+    "react-native-screens": "4.15.2",
+    "react-native-shimmer-placeholder": "2.0.9",
+    "react-native-web": "^0.20.0",
+    "react-test-renderer": "19.0.0",
+    "ts-jest": "29.2.5",
+    "zustand": "5.0.8",
+    "react-dom": "19.0.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
+    "@react-native/eslint-config": "0.81.0",
     "@types/react": "~19.0.10",
-    "typescript": "~5.8.3"
+    "eslint": "8.57.1",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "eslint-plugin-react-native": "5.0.0",
+    "prettier": "3.6.2",
+    "typescript": "5.8.3"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "scheme": "myshoplite",
+    "extra": {
+      "linking": {
+        "prefixes": [
+          "myshoplite://",
+          "http://localhost:8081",
+          "https://localhost"
+        ]
+      }
+    },
+    "web": {
+      "output": "single"
+    }
+  }
 }
