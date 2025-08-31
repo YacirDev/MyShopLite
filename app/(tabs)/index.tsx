@@ -13,7 +13,7 @@ import {
 import NetInfo from '@react-native-community/netinfo';
 import { Link } from 'expo-router';
 import {
-  fetchProductsCached, // ⬅️ use cached API
+  fetchProductsCached,
   type Product,
   type PaginatedResponse,
 } from '../../lib/api';
@@ -34,7 +34,6 @@ export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const numColumns = width >= 768 ? 2 : 1;
 
-  // Listen to connectivity (for banner UX)
   useEffect(() => {
     const sub = NetInfo.addEventListener((st) => setIsOffline(!st.isConnected));
     return () => sub();
@@ -49,7 +48,6 @@ export default function HomeScreen() {
     }
 
     try {
-      // ⬇️ cache-first fetch (works offline)
       const response: PaginatedResponse = await fetchProductsCached(pageNum, 10);
 
       if (append) {
@@ -111,7 +109,6 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Offline banner (optional) */}
       {isOffline && (
         <View style={styles.offlineBar}>
           <Text style={styles.offlineText}>You’re offline — showing cached results</Text>

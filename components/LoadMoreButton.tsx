@@ -10,7 +10,7 @@ export type LoadMoreButtonProps = {
 export const LoadMoreButton = memo(({ onPress, loading = false, hasMore = true }: LoadMoreButtonProps) => {
   if (!hasMore) {
     return (
-      <Text style={styles.endText}>You've reached the end! 🎉</Text>
+      <Text style={styles.endText}>You've reached the end!</Text>
     );
   }
 

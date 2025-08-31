@@ -6,7 +6,6 @@ export const ShimmerProductList = memo(() => {
   const { width } = useWindowDimensions();
   const numColumns = width >= 768 ? 2 : 1;
   
-  // Create 6 shimmer cards for loading
   const shimmerData = Array.from({ length: 6 }, (_, i) => ({ id: i.toString() }));
 
   return (

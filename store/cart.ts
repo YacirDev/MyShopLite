@@ -1,4 +1,3 @@
-// store/cart.ts
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -6,13 +5,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export type CartItem = {
   id: string;
   name: string;
-  price: number;     // per unit
-  quantity: number;  // >= 1
+  price: number;     
+  quantity: number;  
   image?: string;
 };
 
 type CartState = {
-  items: Record<string, CartItem>; // O(1) lookups, no duplicates
+  items: Record<string, CartItem>;
   add: (item: Omit<CartItem, 'quantity'>, qty?: number) => void;
   increment: (id: string, by?: number) => void;
   decrement: (id: string, by?: number) => void;
@@ -20,11 +19,10 @@ type CartState = {
   remove: (id: string) => void;
   clear: () => void;
 
-  // selectors (derived)
-  count: () => number;        // total unique lines
-  totalQty: () => number;     // sum of quantities
-  subtotal: () => number;     // sum(price * qty)
-  list: () => CartItem[];     // array view for UI
+  count: () => number;        
+  totalQty: () => number;    
+  subtotal: () => number;     
+  list: () => CartItem[];
 };
 
 const clampQty = (n: number) => (n < 1 ? 1 : Math.floor(n));
@@ -91,7 +89,6 @@ export const useCartStore = create<CartState>()(
 
       clear: () => set({ items: {} }),
 
-      // selectors
       count: () => Object.keys(get().items).length,
       totalQty: () => Object.values(get().items).reduce((a, i) => a + i.quantity, 0),
       subtotal: () => Object.values(get().items).reduce((a, i) => a + i.price * i.quantity, 0),
@@ -99,7 +96,7 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'cart:v1', // storage key
-      storage: createJSONStorage(() => AsyncStorage), // works on native + web
+      storage: createJSONStorage(() => AsyncStorage),
       // Optional: migrate keys/shape in future
       version: 1,
       partialize: (state) => ({ items: state.items }), // don’t persist selectors

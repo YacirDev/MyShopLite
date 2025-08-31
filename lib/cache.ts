@@ -1,10 +1,9 @@
-// lib/cache.ts
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type CacheEnvelope<T> = {
-  v: number;     // schema version
-  ts: number;    // saved at (ms)
-  ttl?: number;  // ms (optional)
+  v: number;     
+  ts: number;   
+  ttl?: number;
   data: T;
 };
 

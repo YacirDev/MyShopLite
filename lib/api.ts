@@ -1,4 +1,3 @@
-// lib/api.ts
 import NetInfo from '@react-native-community/netinfo';
 import { cacheGet, cacheSet } from './cache';
 
@@ -21,11 +20,8 @@ export type PaginatedResponse = {
   hasMore: boolean;
 };
 
-// ------------------------------
-// Internal helpers & constants
-// ------------------------------
 const PRODUCTS_CACHE_KEY = 'cache:products:all';
-const PRODUCTS_CACHE_TTL = 30 * 60 * 1000; // 30 minutes
+const PRODUCTS_CACHE_TTL = 30 * 60 * 1000; 
 const CACHE_VERSION = 1;
 
 function paginate(all: Product[], page: number = 1, limit: number = 10): PaginatedResponse {
@@ -48,28 +44,14 @@ async function fetchAllProductsNetwork(): Promise<Product[]> {
   return allProducts;
 }
 
-// ------------------------------
-// Existing API (kept available)
-// ------------------------------
 export async function fetchProducts(page: number = 1, limit: number = 10): Promise<PaginatedResponse> {
   const allProducts = await fetchAllProductsNetwork();
   return paginate(allProducts, page, limit);
 }
 
-// ------------------------------
-// Offline-enabled APIs (new)
-// ------------------------------
-/**
- * Cache-first products with background revalidate (if online).
- * - Returns cached slice immediately when available (even offline).
- * - If no cache, tries network then caches.
- * - If network fails but stale cache exists, returns that.
- */
 export async function fetchProductsCached(page: number = 1, limit: number = 10): Promise<PaginatedResponse> {
-  // 1) Try fresh cache
   const { data: cached } = await cacheGet<Product[]>(PRODUCTS_CACHE_KEY, { version: CACHE_VERSION });
   if (cached && Array.isArray(cached)) {
-    // background revalidate (fire-and-forget)
     NetInfo.fetch().then(async (state) => {
       if (state.isConnected) {
         try {
@@ -80,14 +62,11 @@ export async function fetchProductsCached(page: number = 1, limit: number = 10):
     });
     return paginate(cached, page, limit);
   }
-
-  // 2) No fresh cache → try network
   try {
     const fresh = await fetchAllProductsNetwork();
     await cacheSet(PRODUCTS_CACHE_KEY, fresh, { ttlMs: PRODUCTS_CACHE_TTL, version: CACHE_VERSION });
     return paginate(fresh, page, limit);
   } catch (e) {
-    // 3) Network failed → try stale cache anyway
     const { data: stale } = await cacheGet<Product[]>(PRODUCTS_CACHE_KEY, { version: CACHE_VERSION });
     if (stale && Array.isArray(stale)) {
       return paginate(stale, page, limit);
@@ -96,17 +75,12 @@ export async function fetchProductsCached(page: number = 1, limit: number = 10):
   }
 }
 
-/**
- * Get single product using the same cache.
- * Good for product details screen (works offline after first list load).
- */
 export async function getProductByIdCached(id: string): Promise<Product | null> {
   const { data: cached } = await cacheGet<Product[]>(PRODUCTS_CACHE_KEY, { version: CACHE_VERSION });
   if (cached && Array.isArray(cached)) {
     const hit = cached.find((p) => String(p.id) === String(id));
     if (hit) return hit;
   }
-  // Fallback to network, then update cache
   try {
     const fresh = await fetchAllProductsNetwork();
     await cacheSet(PRODUCTS_CACHE_KEY, fresh, { ttlMs: PRODUCTS_CACHE_TTL, version: CACHE_VERSION });

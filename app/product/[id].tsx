@@ -1,7 +1,7 @@
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { SafeAreaView, StyleSheet, Text, View, Image, Pressable, ScrollView } from 'react-native';
 import { useEffect, useState } from 'react';
-import { getProductByIdCached, type Product } from '../../lib/api'; // ⬅️ changed import
+import { getProductByIdCached, type Product } from '../../lib/api';
 import { useFavoritesStore } from '../../store/favorites';
 import { useCartStore } from '../../store/cart';
 import { ShimmerProductDetails } from '../../components/ShimmerProductDetails';
@@ -15,7 +15,6 @@ export default function ProductDetails() {
   const isFavorite = useFavoritesStore((s) => (id ? s.isFavorite(String(id)) : false));
   const toggle = useFavoritesStore((s) => s.toggleFavorite);
 
-  // cart selectors/actions
   const cartAdd = useCartStore((s) => s.add);
   const inCartQty = useCartStore((s) => (id ? s.items?.[String(id)]?.quantity ?? 0 : 0));
 
@@ -23,7 +22,7 @@ export default function ProductDetails() {
     useFavoritesStore.getState().hydrate?.();
   }, []);
 
-  // ⬇️ Offline-enabled product load (cache-first)
+  // Offline-enabled product load (cache-first)
   useEffect(() => {
     (async () => {
       try {
@@ -73,8 +72,6 @@ export default function ProductDetails() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.imageWrapper}>
           <Image source={{ uri: product.image }} style={styles.image} />
-
-          {/* overlay action buttons (heart + cart) */}
           <View style={styles.actionsRow}>
             <Pressable
               onPress={() => toggle(String(product.id))}
