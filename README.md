@@ -22,6 +22,11 @@ npm test       # Jest tests
 - Details screen with description, price
 - Favorites toggle with AsyncStorage persistence (web/native)
 - Favorites screen with real-time updates
+- Cart screen with add/remove, quantity controls, persisted in AsyncStorage
+- Offline caching of products list & details (AsyncStorage + NetInfo)
+  - Cache-first: data is read from local storage first
+  - Works offline if data was previously fetched
+  - Background refresh when online
 - Deep linking
   - Web: `/product/[id]`
   - Native: `myshoplite://product/[id]`
@@ -32,25 +37,34 @@ npm test       # Jest tests
 - Expo + React Native (TypeScript)
 - Expo Router for navigation + deep links
 - Zustand for state; AsyncStorage for persistence
+- @react-native-community/netinfo for offline detection
 - @testing-library/react-native + jest-expo for tests
 - ESLint (@react-native) + Prettier
 
 ## Architecture & Decisions
-- State: Lightweight global state (favorites) via Zustand for simplicity and testability; persisted in AsyncStorage. UI data (products) fetched on screen load.
-- Components: `ProductCard` is a pure UI component; screens compose it. Styles via StyleSheet for RN performance.
-- Persistence: Serialize favorite IDs as array -> Set on hydrate. Hydration is triggered at app boot (`app/_layout.tsx`).
-- Performance: Memoized filtering, key-based FlatList reflow on column change, images use cover mode. Could add pagination/lazy image loading as next steps.
-- Security: No secrets stored; only product data fetched from mock API. Deep link scheme limited to `myshoplite`.
-- Testing: Component interaction test for `ProductCard`; store test validates add/remove and persistence path (AsyncStorage mocked).
+- State: Lightweight global state (favorites, cart) via Zustand for simplicity and testability; persisted in AsyncStorage.
+- UI data (products) fetched from API with cache-first strategy:
+  - Products cached in AsyncStorage with TTL (30 mins by default).
+  - If offline, cached products shown instantly.
+  - If online, background refresh updates cache.
+
+- Components: ProductCard is a pure UI component; screens compose it. Styles via StyleSheet for RN performance.
+
+- Persistence:
+  - Favorites & Cart hydrated from AsyncStorage at app boot.
+  - Products persisted in AsyncStorage (lib/api.ts).
+
+- Performance: Memoized filtering, key-based FlatList reflow on column change, client-side pagination, images use cover mode.
+
+- Security: No secrets stored; only product data fetched from mock API. Deep link scheme limited to myshoplite.
+
+- Testing: Component interaction test for ProductCard; store test validates add/remove and persistence path (AsyncStorage mocked).
 
 ## Deep Linking
 `package.json` sets `expo.scheme = "myshoplite"`. Web routes via Expo Router map `/product/[id]`.
 
-## Screenshots / GIFs
-Add simulator/emulator captures here.
-
 ## Future Improvements (Bonus)
-- Categories/filtering, cart, offline caching
+- Categories/filtering
 - Image optimization and virtualization for large lists
 - More tests (screens, hooks), E2E with Detox/Playwright
 - SecureStore for sensitive data (if any)

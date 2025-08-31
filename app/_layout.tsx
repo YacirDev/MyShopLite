@@ -9,7 +9,7 @@ export default function RootLayout() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, title: '' }}/>
       <Stack.Screen name="product/[id]" options={{ headerShown: true }} />
     </Stack>
   );

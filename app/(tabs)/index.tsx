@@ -1,7 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, SafeAreaView, StyleSheet, Text, TextInput, View, useWindowDimensions, RefreshControl, ActivityIndicator } from 'react-native';
+import {
+  FlatList,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+  RefreshControl,
+  ActivityIndicator,
+} from 'react-native';
+import NetInfo from '@react-native-community/netinfo';
 import { Link } from 'expo-router';
-import { fetchProducts, type Product, type PaginatedResponse } from '../../lib/api';
+import {
+  fetchProductsCached, // ⬅️ use cached API
+  type Product,
+  type PaginatedResponse,
+} from '../../lib/api';
 import { ProductCard } from '../../components/ProductCard';
 import { ShimmerProductList } from '../../components/ShimmerProductList';
 import { ShimmerSearchBar } from '../../components/ShimmerSearchBar';
@@ -14,8 +29,16 @@ export default function HomeScreen() {
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  const [isOffline, setIsOffline] = useState(false);
+
   const { width } = useWindowDimensions();
   const numColumns = width >= 768 ? 2 : 1;
+
+  // Listen to connectivity (for banner UX)
+  useEffect(() => {
+    const sub = NetInfo.addEventListener((st) => setIsOffline(!st.isConnected));
+    return () => sub();
+  }, []);
 
   const load = async (pageNum: number = 1, append: boolean = false) => {
     if (pageNum === 1) {
@@ -24,16 +47,17 @@ export default function HomeScreen() {
     } else {
       setLoadingMore(true);
     }
-    
+
     try {
-      const response: PaginatedResponse = await fetchProducts(pageNum, 10);
-      
+      // ⬇️ cache-first fetch (works offline)
+      const response: PaginatedResponse = await fetchProductsCached(pageNum, 10);
+
       if (append) {
-        setProducts(prev => [...prev, ...response.products]);
+        setProducts((prev) => [...prev, ...response.products]);
       } else {
         setProducts(response.products);
       }
-      
+
       setHasMore(response.hasMore);
       setPage(pageNum);
     } catch (e: any) {
@@ -44,12 +68,14 @@ export default function HomeScreen() {
     }
   };
 
-  useEffect(() => { load(1, false); }, []);
+  useEffect(() => {
+    load(1, false);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return products;
-    return products.filter(p => p.name.toLowerCase().includes(q));
+    return products.filter((p) => p.name.toLowerCase().includes(q));
   }, [products, search]);
 
   const handleLoadMore = () => {
@@ -70,7 +96,7 @@ export default function HomeScreen() {
         </View>
       );
     }
-    
+
     if (loadingMore) {
       return (
         <View style={styles.footer}>
@@ -79,12 +105,19 @@ export default function HomeScreen() {
         </View>
       );
     }
-    
+
     return null;
   };
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Offline banner (optional) */}
+      {isOffline && (
+        <View style={styles.offlineBar}>
+          <Text style={styles.offlineText}>You’re offline — showing cached results</Text>
+        </View>
+      )}
+
       {loading ? (
         <ShimmerSearchBar />
       ) : (
@@ -99,8 +132,10 @@ export default function HomeScreen() {
       )}
 
       {error ? (
-        <View style={styles.center}> 
-          <Text accessibilityLiveRegion="polite" style={styles.error}>Error: {error}</Text>
+        <View style={styles.center}>
+          <Text accessibilityLiveRegion="polite" style={styles.error}>
+            Error: {error}
+          </Text>
         </View>
       ) : loading ? (
         <ShimmerProductList />
@@ -133,23 +168,33 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F2F2F7', marginTop: 40 },
-  search: { marginHorizontal: 16, marginBottom: 8, padding: 12, backgroundColor: '#fff', borderRadius: 8, borderColor: '#E5E7EB', borderWidth: StyleSheet.hairlineWidth },
+  search: {
+    marginHorizontal: 16,
+    marginBottom: 8,
+    padding: 12,
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    borderColor: '#E5E7EB',
+    borderWidth: StyleSheet.hairlineWidth,
+  },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   error: { color: '#FF3B30' },
-  footer: { 
-    padding: 16, 
-    alignItems: 'center', 
+  footer: {
+    padding: 16,
+    alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: 8,
   },
-  endText: { 
-    color: '#8E8E93', 
-    fontSize: 14, 
-    textAlign: 'center' 
+  endText: { color: '#8E8E93', fontSize: 14, textAlign: 'center' },
+  loadingText: { color: '#8E8E93', fontSize: 14 },
+
+  offlineBar: {
+    backgroundColor: '#FEF3C7',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#F59E0B',
   },
-  loadingText: { 
-    color: '#8E8E93', 
-    fontSize: 14 
-  },
+  offlineText: { color: '#92400E', fontWeight: '600', textAlign: 'center' },
 });

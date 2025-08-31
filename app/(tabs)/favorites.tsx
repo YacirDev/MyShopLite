@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, SafeAreaView, StyleSheet, Text, View, useWindowDimensions, ActivityIndicator } from 'react-native';
+import { FlatList, SafeAreaView,Platform, StatusBar, StyleSheet, Text, View, useWindowDimensions, ActivityIndicator } from 'react-native';
 import { Link } from 'expo-router';
 import { fetchProducts, type Product, type PaginatedResponse } from '../../lib/api';
 import { useFavoritesStore } from '../../store/favorites';
@@ -22,16 +22,16 @@ export default function FavoritesScreen() {
     } else {
       setLoadingMore(true);
     }
-    
+
     try {
       const response: PaginatedResponse = await fetchProducts(pageNum, 20);
-      
+
       if (append) {
         setProducts(prev => [...prev, ...response.products]);
       } else {
         setProducts(response.products);
       }
-      
+
       setHasMore(response.hasMore);
       setPage(pageNum);
     } catch (error) {
@@ -43,7 +43,7 @@ export default function FavoritesScreen() {
   };
 
   useEffect(() => { useFavoritesStore.getState().hydrate(); }, []);
-  useEffect(() => { 
+  useEffect(() => {
     loadProducts(1, false);
   }, []);
 
@@ -63,7 +63,7 @@ export default function FavoritesScreen() {
         </View>
       );
     }
-    
+
     if (loadingMore) {
       return (
         <View style={styles.footer}>
@@ -72,13 +72,12 @@ export default function FavoritesScreen() {
         </View>
       );
     }
-    
+
     return null;
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Favorites</Text>
       {loading ? (
         <ShimmerProductList />
       ) : favorites.length === 0 ? (
@@ -106,23 +105,23 @@ export default function FavoritesScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F2F2F7' },
-  title: { fontSize: 24, fontWeight: '700', padding: 16,textAlign: 'center',marginTop:30 },
+  container: { flex: 1, backgroundColor: '#F2F2F7',paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0, },
+  title: { fontSize: 24, fontWeight: '700', padding: 16, textAlign: 'center', marginTop: 30 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  footer: { 
-    padding: 16, 
-    alignItems: 'center', 
+  footer: {
+    padding: 16,
+    alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: 8,
   },
-  endText: { 
-    color: '#8E8E93', 
-    fontSize: 14, 
-    textAlign: 'center' 
+  endText: {
+    color: '#8E8E93',
+    fontSize: 14,
+    textAlign: 'center'
   },
-  loadingText: { 
-    color: '#8E8E93', 
-    fontSize: 14 
+  loadingText: {
+    color: '#8E8E93',
+    fontSize: 14
   },
 });
